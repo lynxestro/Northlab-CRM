@@ -405,6 +405,13 @@ html{background:#141415}
 .payout-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .payout-grid span{display:block;font-size:11px;color:var(--tx2);margin-bottom:3px}
 .payout-grid b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+body.viewer .own-only{display:none!important}
+body.viewer #sidebar,body.viewer #hamburger,body.viewer #mob-overlay{display:none!important}
+body.viewer #main{margin-left:0;max-width:1400px;margin-right:auto;margin-left:auto}
+@media(max-width:767px){body.viewer #main{padding-top:calc(24px + env(safe-area-inset-top,0px))}body.viewer::before{height:env(safe-area-inset-top,0px);border-bottom:none}}
+.viewer-hdr{display:none;align-items:center;gap:10px;margin-bottom:18px;color:var(--tx2);font-size:13px}
+body.viewer .viewer-hdr{display:flex}
+.share-link{font:400 12px 'Geist Mono',ui-monospace,monospace;word-break:break-all;background:var(--inp);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin:10px 0 12px;color:var(--tx)}
 .src-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .src-chip{font:500 11px 'Geist Mono',ui-monospace,monospace;padding:5px 10px;border-radius:999px;border:1px solid var(--bdr2);background:transparent;color:var(--tx2);cursor:pointer}
 .src-chip:hover,.src-chip.on{color:var(--tx);border-color:var(--tx2);background:var(--inp)}
@@ -555,7 +562,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
     <div id="install-section" style="display:none;margin-bottom:20px">
       <div style="font-size:13px;font-weight:600;margin-bottom:10px">Payment plans</div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Prospect</th><th>Plan</th><th>Collected</th><th>Pending</th><th>Progress</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Prospect</th><th>Plan</th><th>Collected</th><th>Pending</th><th>Progress</th><th class="own-only">Actions</th></tr></thead>
         <tbody id="install-tbody"></tbody>
       </table></div>
     </div>
@@ -602,9 +609,11 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 
   <!-- SALES TEAM -->
   <div class="page" id="page-team">
+    <div class="viewer-hdr"><span style="font-weight:500;color:var(--tx)">NorthLab</span> · Team view <span id="viewer-updated" style="margin-left:auto"></span></div>
     <div class="topbar">
       <div class="page-title">Sales team</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap" class="own-only">
+        <button class="btn btn-secondary" onclick="openShareModal()">Setter link</button>
         <button class="btn btn-secondary" onclick="openRepModal()">Add rep</button>
         <button class="btn btn-secondary" onclick="openPayoutModal()">Record payout</button>
         <button class="btn btn-primary" onclick="openCloseModal('team')">Log team close</button>
@@ -618,21 +627,21 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
       </span>
     </div>
     <div class="tbl-wrap" style="margin-bottom:8px"><table>
-      <thead><tr><th>#</th><th>Rep</th><th>Cash collected</th><th>Deals</th><th>Commission</th><th>Owed</th><th>DMs</th><th>Replies</th><th>Reply rate</th><th>Group chats</th><th>EODs</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>Rep</th><th>Cash collected</th><th>Deals</th><th>Commission</th><th class="own-only">Owed</th><th>DMs</th><th>Replies</th><th>Reply rate</th><th>Group chats</th><th>EODs</th><th></th></tr></thead>
       <tbody id="team-tbody"></tbody>
     </table></div>
     <div style="margin-bottom:20px"></div>
     <div style="font-size:13px;font-weight:600;margin-bottom:10px">Team payment plans</div>
     <div class="tbl-wrap" style="margin-bottom:20px"><table>
-      <thead><tr><th>Prospect</th><th>Plan</th><th>Setter / closer</th><th>Collected</th><th>Pending</th><th>Progress</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Prospect</th><th>Plan</th><th>Setter / closer</th><th>Collected</th><th>Pending</th><th>Progress</th><th class="own-only">Actions</th></tr></thead>
       <tbody id="team-install-tbody"></tbody>
     </table></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <span style="font-size:13px;font-weight:600">Team deals <span style="color:var(--tx2);font-weight:400" id="team-deals-label"></span></span>
-      <button class="btn btn-secondary btn-sm" onclick="exportCSV('team')">Export CSV</button>
+      <button class="btn btn-secondary btn-sm own-only" onclick="exportCSV('team')">Export CSV</button>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Prospect</th><th>Date</th><th>Amount</th><th>Source</th><th>Setter / closer</th><th>Notes</th><th></th></tr></thead>
+      <thead><tr><th>Prospect</th><th>Date</th><th>Amount</th><th>Source</th><th>Setter / closer</th><th class="own-only">Notes</th><th class="own-only"></th></tr></thead>
       <tbody id="team-calls-tbody"></tbody>
     </table></div>
   </div>
@@ -816,6 +825,19 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-share">
+  <div class="modal-box">
+    <div class="modal-hdr"><span class="modal-title">Setter link</span><button class="btn btn-secondary btn-icon" onclick="closeModal('modal-share')" style="font-size:17px">×</button></div>
+    <div style="font-size:13px;color:var(--tx2);line-height:1.5">Anyone with this link sees the Sales team page only: leaderboard, team deals and payment plans. No Owed, payouts, notes, editing or your own dashboard. No login needed. It updates every time you save something.</div>
+    <div class="share-link" id="share-link">—</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="copyShareLink()">Copy link</button>
+      <button class="btn btn-secondary" onclick="rotateShareLink()">New link</button>
+    </div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:10px">New link turns the old one off. Use it if someone leaves the team.</div>
+  </div>
+</div>
+
 <div id="toast-host"></div>
 
 <script>
@@ -826,6 +848,7 @@ let _syncTimer=null;
 const db={
   get:(k,d=[])=>{try{const v=localStorage.getItem('nl_'+k);return v!=null?JSON.parse(v):d;}catch{return d;}},
   set:(k,v)=>{
+    if(VIEWER)return;
     try{localStorage.setItem('nl_'+k,JSON.stringify(v));}catch{}
     // Auto-sync to Supabase cloud whenever real data changes (debounced)
     if(DATA_KEYS.includes(k))scheduleSync();
@@ -854,6 +877,7 @@ async function syncToCloud(){
     const {error}=await supa.auth.updateUser({data:{crm_data:getState()}});
     if(error)throw error;
     cacheLocal();
+    publishTeamShare();
   }catch(e){console.warn('Sync failed:',e);toast('Cloud sync failed. Saved on this device only.','err');}
 }
 
@@ -894,6 +918,63 @@ function migrateLocalOnly(){
     if(x.team===undefined&&(x.setter_id||x.closer_id)){x.team=true;changed=true;}
   }));
   if(changed)scheduleSync();
+}
+
+// ── Setter link (read-only team view) ─────────────────────────
+// Opened as index.html?team=<id>. Reads a cleaned team snapshot, no login.
+const VIEW_ID=new URLSearchParams(location.search).get('team');
+const VIEWER=!!VIEW_ID;
+function teamSnapshot(){
+  const pickC=c=>({id:c.id,team:true,prospect:c.prospect,plan:c.plan,source:c.source||'',amount:c.amount,type:c.type,status:c.status,is_payment:!!c.is_payment,inst_id:c.inst_id||null,setter_id:c.setter_id||null,closer_id:c.closer_id||null,created_date:c.created_date});
+  const pickI=i=>({id:i.id,team:true,prospect:i.prospect,plan:i.plan,source:i.source||'',total_value:i.total_value,collected:i.collected,first_payment:i.first_payment,monthly:i.monthly||0,auto:!!i.auto,auto_n:i.auto_n||0,setter_id:i.setter_id||null,closer_id:i.closer_id||null,created_date:i.created_date});
+  return{v:1,updated:new Date().toISOString(),
+    reps:reps.map(r=>({id:r.id,name:r.name,role:r.role,rate:r.rate,eod_name:r.eod_name||'',active:r.active!==false})),
+    calls:teamOf(calls).map(pickC),installments:teamOf(installments).map(pickI),
+    sheetId:prefs.sheetId||'',sheetGid:prefs.sheetGid||''};
+}
+async function publishTeamShare(id=prefs.shareId,payload=teamSnapshot()){
+  if(!id||!user||VIEWER)return true;
+  try{const {error}=await supa.rpc('publish_team_share',{share_id:id,payload});if(error)throw error;return true;}
+  catch(e){console.warn('Team link update failed:',e);return false;}
+}
+function shareURL(){return location.origin+location.pathname+'?team='+prefs.shareId;}
+const newShareId=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
+async function openShareModal(){
+  if(!prefs.shareId){prefs.shareId=newShareId();db.set('prefs',prefs);}
+  document.getElementById('share-link').textContent=shareURL();
+  openModal('modal-share');
+  if(!(await publishTeamShare()))toast('Link not live yet. Run the setup SQL in Supabase first.','err');
+}
+function copyShareLink(){
+  const t=shareURL();
+  (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Link copied'),()=>{
+    const r=document.createRange();r.selectNodeContents(document.getElementById('share-link'));
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Link selected, copy it');
+  });
+}
+async function rotateShareLink(){
+  if(!confirm('Make a new link? The old link stops working.'))return;
+  const old=prefs.shareId;
+  if(old)await publishTeamShare(old,{revoked:true});
+  prefs.shareId=newShareId();db.set('prefs',prefs);
+  document.getElementById('share-link').textContent=shareURL();
+  await publishTeamShare();toast('New link ready');
+}
+async function loadTeamView(){
+  document.body.classList.add('viewer');
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  try{
+    const {data,error}=await supa.rpc('get_team_share',{share_id:VIEW_ID});
+    if(error)throw error;
+    if(!data||data.revoked)throw new Error('This link is no longer active. Ask for a new one.');
+    setState({calls:data.calls,installments:data.installments,reps:data.reps,prefs:{sheetId:data.sheetId,sheetGid:data.sheetGid}});
+    const u=document.getElementById('viewer-updated');
+    if(u&&data.updated)u.textContent='Updated '+new Date(data.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    nav('team');
+  }catch(e){
+    document.getElementById('main').innerHTML=`<div class="card" style="max-width:420px;margin:15vh auto;text-align:center;color:var(--tx2)">${esc(e.message||'Could not load the team view.')}</div>`;
+  }
 }
 
 // ── State ──────────────────────────────────────────────────────
@@ -1088,6 +1169,7 @@ async function initApp(){
     }
   }
   migrateLocalOnly();
+  runAutoPayments();publishTeamShare();
   main.style.opacity='1';main.style.pointerEvents='';
   activeComp=companies[0]?.id||null;
   document.getElementById('sb-uname').textContent=user.name;
@@ -1297,21 +1379,28 @@ function autoHint(){
     :`Auto-log is off. Use +Pay when they pay.`;
 }
 
+// Cash actually collected on a plan = the upfront payment + any +Pay payments.
+// Auto monthly progress only lowers Pending; it never shows as collected cash.
+function planCash(i){
+  const linked=calls.filter(c=>instOf(c)?.id===i.id&&isCash(c));
+  return linked.length?cashOf(linked):parseFloat(i.first_payment||0);
+}
 function renderInstallTable(fi,tbodyId='install-tbody',showReps=false){
   const tbody=document.getElementById(tbodyId);
   const cols=showReps?7:6;
   if(!fi.length){tbody.innerHTML=`<tr><td colspan="${cols}" style="text-align:center;color:var(--tx2);padding:20px">No plans yet. Tick "Paying in parts" when you log a close.</td></tr>`;return;}
   tbody.innerHTML=fi.map(i=>{
     const col=parseFloat(i.collected||0),tot=parseFloat(i.total_value||0);
+    const cash=planCash(i);
     const pct=tot>0?Math.min(100,Math.round(col/tot*100)):0;
     return `<tr>
       <td style="font-weight:500">${esc(i.prospect)||'—'}</td>
       <td style="color:var(--tx2)">${esc(i.plan)||'—'}${planSub(i)}</td>
       ${showReps?`<td>${repCell(i)}</td>`:''}
-      <td style="color:var(--pos)">${fmt$(col)}</td>
+      <td style="color:var(--pos)">${fmt$(cash)}</td>
       <td style="color:var(--warn)">${fmt$(Math.max(0,tot-col))}</td>
       <td style="min-width:80px"><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><span style="font-size:10px;color:var(--tx2)">${pct}%</span></td>
-      <td style="white-space:nowrap">
+      <td style="white-space:nowrap" class="own-only">
         ${parseFloat(i.monthly||0)>0&&col<tot?`<button class="auto-pill${i.auto?' on':''}" onclick="toggleAuto('${i.id}')" title="Auto-log monthly payments">Auto ${i.auto?'on':'off'}</button>`:''}
         <button class="btn btn-secondary btn-sm" onclick="openPayModal('${i.id}')" style="margin-right:4px">+Pay</button>
         <button class="btn btn-danger btn-sm btn-icon" onclick="deleteInstall('${i.id}')" style="font-size:15px">×</button>
@@ -1328,7 +1417,7 @@ const repCell=c=>{
 function renderCallsTable(fc,tbodyId='calls-tbody',showReps=false){
   const tbody=document.getElementById(tbodyId);
   const cols=showReps?7:6;
-  if(!fc.length){tbody.innerHTML=`<tr><td colspan="${cols}" style="text-align:center;color:var(--tx2);padding:28px;font-size:13px">${showReps?'No team deals yet. Click <b>Log team close</b>.':'No calls logged yet.'}</td></tr>`;return;}
+  if(!fc.length){tbody.innerHTML=`<tr><td colspan="${cols}" style="text-align:center;color:var(--tx2);padding:28px;font-size:13px">${showReps?(VIEWER?'No team deals yet.':'No team deals yet. Click <b>Log team close</b>.'):'No calls logged yet.'}</td></tr>`;return;}
   function av(name){
     return `<div class="prospect-av">${name?esc(name.trim()[0].toUpperCase()):'?'}</div>`;
   }
@@ -1339,13 +1428,13 @@ function renderCallsTable(fc,tbodyId='calls-tbody',showReps=false){
     <td class="tbl-amount">${c.amount?fmt$(c.amount):'—'}</td>
     <td>${srcTag(c)}</td>
     ${showReps?`<td>${repCell(c)}</td>`:''}
-    <td>
+    <td class="own-only">
       <button class="btn btn-secondary btn-sm" onclick="openNotesModal('${jsq(c.id)}','${jsq(c.prospect||'Call')}')" style="gap:4px;white-space:nowrap">
         <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
         Notes
       </button>
     </td>
-    <td><div class="row-acts">
+    <td class="own-only"><div class="row-acts">
       <button class="btn btn-secondary btn-sm" onclick="openEditDeal('${jsq(c.id)}')">Edit</button>
       <button class="btn btn-danger btn-sm btn-icon" onclick="deleteCall('${jsq(c.id)}')">
         <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
@@ -1841,7 +1930,7 @@ async function renderTeam(force=false){
       ['Deals',dealCount,'Closed deals in '+label],
       ['Avg deal',fmt$(dealCount?companyCash/dealCount:0),'Average cash per deal'],
       ['Group chats',chats,'Group chats to Muzz, from EOD form'],
-      ['Owed',fmt$(owed),'Commission owed, all-time minus payouts'],
+      ...(VIEWER?[]:[['Owed',fmt$(owed),'Commission owed, all-time minus payouts']]),
       ['Reps',reps.filter(r=>r.active!==false).length,'Active reps'],
     ].map(([l,v,t,hero])=>`<div class="tkpi${hero?' hero':''}" title="${esc(t)}"><div class="kpi-label">${l}</div><div class="kpi-val">${hero?`<span class="settled">${v}</span>`:v}</div></div>`).join('');
 
@@ -1850,7 +1939,7 @@ async function renderTeam(force=false){
     st.innerHTML=(eodCache.loading?'Loading EOD data…':eodCache.error
       ?`<span style="color:var(--neg)">${esc(eodCache.error)}</span>`
       :`EOD data: ${eod.length} reports · updated ${when}`)+
-      ` <button class="btn btn-secondary btn-sm" onclick="renderTeam(true)">Refresh</button>`;
+      ` <button class="btn btn-secondary btn-sm" onclick="${VIEWER?'loadTeamView()':'renderTeam(true)'}">Refresh</button>`;
 
     const tbody=document.getElementById('team-tbody');
     if(!reps.length){
@@ -1868,7 +1957,7 @@ async function renderTeam(force=false){
         <td class="tbl-amount">${fmt$(r.cash)}<div class="share${i===0&&r.cash>0?' lead':''}"><i style="width:${topCash?Math.max(2,Math.round(r.cash/topCash*100)):0}%"></i></div></td>
         <td>${r.deals}</td>
         <td>${fmt$(r.earned)}</td>
-        <td style="color:${r.owed>0?'var(--warn)':'var(--tx2)'};font-weight:600">${fmt$(r.owed)}</td>
+        <td class="own-only" style="color:${r.owed>0?'var(--warn)':'var(--tx2)'};font-weight:600">${fmt$(r.owed)}</td>
         <td>${r.dms}</td><td>${r.replies}</td>
         <td style="${rrCls};font-weight:600">${rr}</td>
         <td>${r.chats}</td><td>${r.eods}</td>
@@ -1964,12 +2053,12 @@ function openRepView(id){
   document.getElementById('rv-title').textContent=`${rep.name} · ${rep.role}`;
   const stat=(l,v)=>`<div class="kpi-sec" style="padding:12px"><div class="kpi-label">${l}</div><div class="kpi-val" style="font-size:17px">${v}</div></div>`;
   document.getElementById('rv-body').innerHTML=`
-    <div style="font-size:11px;color:var(--tx2);margin-bottom:8px">${esc(label)}${rep.handle?' · '+esc(rep.handle):''} · ${parseFloat(rep.rate||0)}% commission</div>
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:8px">${esc(label)}${rep.handle&&!VIEWER?' · '+esc(rep.handle):''} · ${parseFloat(rep.rate||0)}% commission</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px">
       ${stat('Cash collected',fmt$(row.cash))}${stat('Deals',row.deals)}${stat('Commission',fmt$(row.earned))}
       ${stat('DMs',row.dms)}${stat('Reply Rate',row.rate==null?'—':Math.round(row.rate*100)+'%')}${stat('Group chats',row.chats)}
     </div>
-    <div class="payout-box">
+    <div class="payout-box own-only">
       <div class="payout-lbl">All time</div>
       <div class="payout-grid">
         <div><span>Collected</span><b>${fmt$(all.cash)}</b></div>
@@ -1986,12 +2075,12 @@ function openRepView(id){
         <td style="color:var(--tx2)">${[c.setter_id===id?'Setter':'',c.closer_id===id?'Closer':''].filter(Boolean).join(' + ')}</td></tr>`).join('')
         :'<tr><td colspan="5" style="text-align:center;color:var(--tx2);padding:16px">No deals yet. Pick this rep when you log a team close.</td></tr>'}</tbody>
     </table></div>
-    <div style="font-size:12px;font-weight:600;margin:14px 0 6px">Payouts (${pays.length})</div>
+    <div class="own-only"><div style="font-size:12px;font-weight:600;margin:14px 0 6px">Payouts (${pays.length})</div>
     ${pays.length?pays.map(p=>`<div class="note-item" style="display:flex;justify-content:space-between;align-items:center">
       <div><div class="note-text" style="font-weight:600">${fmt$(p.amount)}</div><div class="note-meta">${fmtD(p.created_date)}${p.note?' · '+esc(p.note):''}</div></div>
       <button class="btn btn-danger btn-sm btn-icon" onclick="deletePayout('${jsq(p.id)}','${jsq(id)}')">×</button></div>`).join('')
-      :'<div style="font-size:12px;color:var(--tx2)">No payouts recorded.</div>'}
-    <div style="display:flex;gap:8px;margin-top:16px">
+      :'<div style="font-size:12px;color:var(--tx2)">No payouts recorded.</div>'}</div>
+    <div style="display:flex;gap:8px;margin-top:16px" class="own-only">
       <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-repview');openRepModal('${jsq(id)}')">Edit Rep</button>
       <button class="btn btn-danger btn-sm" onclick="deleteRep('${jsq(id)}')" style="margin-left:auto">Remove Rep</button>
     </div>`;
@@ -2178,6 +2267,7 @@ if('serviceWorker' in navigator){
 
 // ── BOOT ──────────────────────────────────────────────────────
 (async function(){
+  if(VIEWER){loadTeamView();return;}
   // Check for existing Supabase session (works across devices)
   const {data:{session}}=await supa.auth.getSession();
   if(session){
