@@ -667,6 +667,12 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
       </div>
       <button class="btn btn-primary" onclick="saveSettings()">Save changes</button>
     </div>
+    <div class="card" style="max-width:420px;margin-bottom:12px" id="pw-card">
+      <div style="font-size:13px;color:var(--tx2);margin-bottom:14px">Password</div>
+      <div class="fgroup" style="margin-bottom:10px"><label>New password</label><input id="set-pw" type="password" autocomplete="new-password" placeholder="Min 6 characters"/></div>
+      <div class="fgroup" style="margin-bottom:18px"><label>Confirm new password</label><input id="set-pw2" type="password" autocomplete="new-password"/></div>
+      <button class="btn btn-primary" onclick="savePassword()">Update password</button>
+    </div>
     <div class="card" style="max-width:420px;margin-bottom:12px">
       <div style="font-size:13px;color:var(--tx2);margin-bottom:6px">Setter EOD Sheet</div>
       <div style="font-size:12px;color:var(--tx2);margin-bottom:14px">The Sales Team page reads DMs, replies and group chats from your EOD form's response sheet. The sheet must be shared as "Anyone with the link → Viewer".</div>
@@ -1177,6 +1183,7 @@ async function initApp(){
   document.getElementById('sb-avatar').textContent=user.name.charAt(0).toUpperCase();
   buildSidebar();
   nav('home');
+  if(recovering)showRecovery();
 }
 
 // ── HOME ──────────────────────────────────────────────────────
@@ -2250,6 +2257,14 @@ async function saveSheetSettings(){
   if(r.error){msg.style.color='var(--neg)';msg.textContent=r.error;}
   else{msg.style.color='var(--pos)';msg.textContent=`Connected · ${r.rows.length} EOD reports found`;}
 }
+async function savePassword(){
+  const a=document.getElementById('set-pw'),b=document.getElementById('set-pw2');
+  if(a.value.length<6){toast('Password must be at least 6 characters','err');return;}
+  if(a.value!==b.value){toast("Passwords don't match",'err');return;}
+  const {error}=await supa.auth.updateUser({password:a.value});
+  if(error){toast(error.message,'err');return;}
+  a.value='';b.value='';recovering=false;toast('Password updated');
+}
 async function saveSettings(){
   user.name=document.getElementById('set-name').value.trim()||user.name;
   user.role=document.getElementById('set-role').value;
@@ -2266,6 +2281,13 @@ if('serviceWorker' in navigator){
 }
 
 // ── BOOT ──────────────────────────────────────────────────────
+let recovering=/type=recovery/.test(location.hash);
+function showRecovery(){
+  nav('settings');
+  document.getElementById('pw-card')?.scrollIntoView({block:'center'});
+  document.getElementById('set-pw')?.focus();
+  toast('Set your new password below');
+}
 (async function(){
   if(VIEWER){loadTeamView();return;}
   // Check for existing Supabase session (works across devices)
@@ -2274,8 +2296,10 @@ if('serviceWorker' in navigator){
     applySession(session);
   }
   // Listen for auth state changes (e.g. tab focus restores session)
-  supa.auth.onAuthStateChange((_event,session)=>{
+  supa.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY')recovering=true;
     if(session&&!user){applySession(session);}
+    else if(recovering&&user)showRecovery();
   });
 })();
 
